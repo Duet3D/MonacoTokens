@@ -16,6 +16,7 @@ jobs:
     outputs:
       version: ${{ steps.get.outputs.version }}
       disttag: ${{ steps.get.outputs.disttag }}
+      latest: ${{ steps.get.outputs.latest }}
       prerelease: ${{ steps.get.outputs.prerelease }}
       publish: ${{ steps.get.outputs.publish }}
       release: ${{ steps.get.outputs.release }}
@@ -38,7 +39,15 @@ jobs:
               echo "prerelease=true" >> "$GITHUB_OUTPUT"
               ;;
             *)
-              echo "disttag=latest" >> "$GITHUB_OUTPUT"
+              # A stable release of an older line must not take the latest tag from a newer one
+              latest=$(npm view "$name" dist-tags.latest 2>/dev/null)
+              if [ -n "$latest" ] && [ "$(printf '%s\n' "$latest" "$version" | sort -V | tail -n 1)" != "$version" ]; then
+                echo "disttag=latest-${version%.*}" >> "$GITHUB_OUTPUT"
+                echo "latest=false" >> "$GITHUB_OUTPUT"
+              else
+                echo "disttag=latest" >> "$GITHUB_OUTPUT"
+                echo "latest=true" >> "$GITHUB_OUTPUT"
+              fi
               echo "prerelease=false" >> "$GITHUB_OUTPUT"
               ;;
           esac
@@ -94,4 +103,4 @@ jobs:
           if [ "${{ needs.version.outputs.prerelease }}" = "true" ]; then
             prerelease=--prerelease
           fi
-          gh release create "v${{ needs.version.outputs.version }}" --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Version ${{ needs.version.outputs.version }}" --generate-notes $prerelease
+          gh release create "v${{ needs.version.outputs.version }}" --repo "${{ github.repository }}" --target "${{ github.sha }}" --title "Version ${{ needs.version.outputs.version }}" --generate-notes $prerelease --latest=${{ needs.version.outputs.latest || 'false' }}
