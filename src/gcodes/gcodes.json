@@ -6117,36 +6117,6 @@
 		]
 	},
 	{
-		"code": "M951",
-		"summary": "Set height following mode parameters",
-		"parameters": [
-			{
-				"letter": "H",
-				"description": "Sensor number"
-			},
-			{
-				"letter": "P",
-				"description": "Proportional factor, in mm per sensor unit"
-			},
-			{
-				"letter": "I",
-				"description": "Integral factor, in mm per sensor unit per second"
-			},
-			{
-				"letter": "D",
-				"description": "Derivative factor (mm per rate of change)"
-			},
-			{
-				"letter": "F",
-				"description": "Sample and correction frequency (Hz), default 5Hz"
-			},
-			{
-				"letter": "Z",
-				"description": "Minimum and maximum permitted Z values"
-			}
-		]
-	},
-	{
 		"code": "M952",
 		"summary": "Set board CAN address and/or base data rate",
 		"parameters": [
