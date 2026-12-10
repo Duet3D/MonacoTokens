@@ -586,6 +586,10 @@
 			{
 				"letter": "R",
 				"description": "Rotation angle (degrees, positive = anticlockwise)"
+			},
+			{
+				"letter": "I",
+				"description": "Add R to the current rotation angle instead of replacing it"
 			}
 		]
 	},
@@ -682,6 +686,10 @@
 			{
 				"letter": "E",
 				"description": "Extruder drive(s)"
+			},
+			{
+				"letter": "S",
+				"description": "Idle timeout (s)"
 			}
 		],
 		"axisParameter": {
@@ -781,7 +789,12 @@
 	{
 		"code": "M24",
 		"summary": "Start/resume SD print",
-		"parameters": []
+		"parameters": [
+			{
+				"letter": "P",
+				"description": "0 = resume without running resume.g"
+			}
+		]
 	},
 	{
 		"code": "M25",
@@ -875,12 +888,7 @@
 	{
 		"code": "M36",
 		"summary": "Return file information",
-		"parameters": [
-			{
-				"letter": "P",
-				"description": "Filename (alternative to positional argument)"
-			}
-		]
+		"parameters": []
 	},
 	{
 		"code": "M36.1",
@@ -1161,26 +1169,7 @@
 	{
 		"code": "M105",
 		"summary": "Get Extruder Temperature",
-		"parameters": [
-			{
-				"letter": "R",
-				"description": "Response sequence number"
-			},
-			{
-				"letter": "S",
-				"description": "Response type",
-				"values": [
-					{
-						"value": "2",
-						"description": "JSON response (as M408 S0)"
-					},
-					{
-						"value": "3",
-						"description": "JSON response (as M408 S2)"
-					}
-				]
-			}
-		]
+		"parameters": []
 	},
 	{
 		"code": "M106",
@@ -1793,7 +1782,12 @@
 	{
 		"code": "M205",
 		"summary": "Set max instantaneous speed change in mm/sec",
-		"parameters": [],
+		"parameters": [
+			{
+				"letter": "E",
+				"description": "Extruder maximum speed change (mm/s)"
+			}
+		],
 		"axisParameter": {
 			"description": "{axis} maximum speed change (mm/s)"
 		}
@@ -1886,7 +1880,12 @@
 	{
 		"code": "M226",
 		"summary": "Synchronous Pause",
-		"parameters": []
+		"parameters": [
+			{
+				"letter": "P",
+				"description": "0 = pause without running pause.g"
+			}
+		]
 	},
 	{
 		"code": "M260",
@@ -2599,10 +2598,6 @@
 						"description": "Heater current (INDX tool board)"
 					},
 					{
-						"value": "current-loop",
-						"description": "4-20mA current-loop sensor"
-					},
-					{
 						"value": "ads131.chan0.u",
 						"description": "Duet 3 ADC daughterboard, unipolar"
 					},
@@ -3113,6 +3108,10 @@
 		"summary": "Set MAC address",
 		"parameters": [
 			{
+				"letter": "I",
+				"description": "Network interface index (defaults to 0)"
+			},
+			{
 				"letter": "P",
 				"description": "The MAC address"
 			}
@@ -3169,6 +3168,24 @@
 					{
 						"value": "2",
 						"description": "Enable networking as an access point (WiFi)"
+					}
+				]
+			},
+			{
+				"letter": "T",
+				"description": "TLS support (only together with S)",
+				"values": [
+					{
+						"value": "-1",
+						"description": "Delete the certificate and key, then start without TLS"
+					},
+					{
+						"value": "0",
+						"description": "No TLS (default)"
+					},
+					{
+						"value": "1",
+						"description": "Enable TLS"
 					}
 				]
 			}
@@ -4028,10 +4045,6 @@
 			{
 				"letter": "S",
 				"description": "Number of samples to record"
-			},
-			{
-				"letter": "T",
-				"description": "Step duration for tuning (ms)"
 			}
 		]
 	},
@@ -4355,6 +4368,16 @@
 		]
 	},
 	{
+		"code": "M576.1",
+		"summary": "Switch SBC connection to USB (internal use only, DO NOT USE)",
+		"parameters": [
+			{
+				"letter": "P",
+				"description": "SBC protocol version"
+			}
+		]
+	},
+	{
 		"code": "M576.2",
 		"summary": "Set commands to run when the SBC connection is lost",
 		"parameters": [
@@ -4623,6 +4646,10 @@
 				"description": "Z probe number to use (optional)"
 			},
 			{
+				"letter": "K",
+				"description": "Z probe number, used instead of P if both are present"
+			},
+			{
 				"letter": "F",
 				"description": "Probing feedrate (mm/min)"
 			},
@@ -4786,6 +4813,20 @@
 				"description": "Topic to subscribe to"
 			},
 			{
+				"letter": "N",
+				"description": "Clean session flag",
+				"values": [
+					{
+						"value": "0",
+						"description": "Request a persistent session"
+					},
+					{
+						"value": "1",
+						"description": "Clean session (default)"
+					}
+				]
+			},
+			{
 				"letter": "O",
 				"description": "Max QOS level of the subscription",
 				"values": [
@@ -4945,6 +4986,10 @@
 			{
 				"letter": "C",
 				"description": "The WiFi channel to use (optional)"
+			},
+			{
+				"letter": "T",
+				"description": "Maximum transmit power (dBm, 0 to 20.5), ignored if S is present"
 			}
 		]
 	},
@@ -5131,26 +5176,6 @@
 			{
 				"letter": "T",
 				"description": "Impulse delays (s, custom; strictly increasing)"
-			}
-		]
-	},
-	{
-		"code": "M594",
-		"summary": "Enter/Leave Height Following mode",
-		"parameters": [
-			{
-				"letter": "P",
-				"description": "Height following mode",
-				"values": [
-					{
-						"value": "0",
-						"description": "Leave height following mode"
-					},
-					{
-						"value": "1",
-						"description": "Enter height following mode"
-					}
-				]
 			}
 		]
 	},
@@ -5351,6 +5376,18 @@
 				"description": "Z axis endstop adjustment"
 			},
 			{
+				"letter": "U",
+				"description": "Fourth tower endstop adjustment"
+			},
+			{
+				"letter": "V",
+				"description": "Fifth tower endstop adjustment"
+			},
+			{
+				"letter": "W",
+				"description": "Sixth tower endstop adjustment"
+			},
+			{
 				"letter": "A",
 				"description": "X bed tilt in percent"
 			},
@@ -5519,6 +5556,10 @@
 				"description": "Minimum segment length (mm)"
 			},
 			{
+				"letter": "L",
+				"description": "Working mode 1, 2 or 4 (five-bar SCARA, default 1)"
+			},
+			{
 				"letter": "P",
 				"description": "Proximal arm length (mm) (SCARA)"
 			},
@@ -5615,8 +5656,12 @@
 		"summary": "Align plane on rotary axis",
 		"parameters": [
 			{
-				"letter": "P",
+				"letter": "S",
 				"description": "Correction multiplication factor (default 1)"
+			},
+			{
+				"letter": "F",
+				"description": "Feedrate for the correction move (mm/min)"
 			}
 		],
 		"axisParameter": {
@@ -5643,6 +5688,10 @@
 			{
 				"letter": "P",
 				"description": "Use probe with the given number instead of endstop"
+			},
+			{
+				"letter": "K",
+				"description": "Probe number, can be used instead of P"
 			}
 		],
 		"axisParameter": {
@@ -5696,55 +5745,6 @@
 	{
 		"code": "M703",
 		"summary": "Configure filament",
-		"parameters": []
-	},
-	{
-		"code": "M750",
-		"summary": "Enable 3D scanner extension",
-		"parameters": []
-	},
-	{
-		"code": "M751",
-		"summary": "Register 3D scanner extension over USB",
-		"parameters": []
-	},
-	{
-		"code": "M752",
-		"summary": "Start 3D scan",
-		"parameters": [
-			{
-				"letter": "P",
-				"description": "Number of measurements"
-			},
-			{
-				"letter": "S",
-				"description": "Scan filename"
-			}
-		]
-	},
-	{
-		"code": "M753",
-		"summary": "Cancel current 3D scanner action",
-		"parameters": []
-	},
-	{
-		"code": "M754",
-		"summary": "Calibrate 3D scanner",
-		"parameters": []
-	},
-	{
-		"code": "M755",
-		"summary": "Set alignment mode for 3D scanner",
-		"parameters": [
-			{
-				"letter": "P",
-				"description": "Alignment on (1) or off (0)"
-			}
-		]
-	},
-	{
-		"code": "M756",
-		"summary": "Shutdown 3D scanner",
 		"parameters": []
 	},
 	{
@@ -6174,8 +6174,30 @@
 	},
 	{
 		"code": "M953",
-		"summary": "Enable CAN and set fast data rate",
+		"summary": "Enable CAN, set data rate and optionally enable BRS",
 		"parameters": [
+			{
+				"letter": "I",
+				"description": "CAN bus to configure (default CAN1, 0 = CAN0 on MB6HC/MB6XD)"
+			},
+			{
+				"letter": "C",
+				"description": "Mode of CAN0 (I0 only)",
+				"values": [
+					{
+						"value": "0",
+						"description": "Disabled (default)"
+					},
+					{
+						"value": "1",
+						"description": "CAN-FD bus for expansion and tool boards"
+					},
+					{
+						"value": "2",
+						"description": "Classic CAN bus"
+					}
+				]
+			},
 			{
 				"letter": "S",
 				"description": "Arbitration bit rate (Kbit/s; 1000/500/250)"
@@ -6212,15 +6234,19 @@
 			},
 			{
 				"letter": "T",
-				"description": "Sample point as fraction of data bit time"
+				"description": "Sample point as fraction of the bit time (arbitration phase)"
 			},
 			{
 				"letter": "J",
-				"description": "Max jump time as fraction of data bit time"
+				"description": "Max jump time as fraction of the bit time (arbitration phase)"
 			},
 			{
-				"letter": "C",
-				"description": "Transceiver delay compensation offset/min (ns)"
+				"letter": "U",
+				"description": "Sample point as fraction of the bit time (data phase, only with R)"
+			},
+			{
+				"letter": "K",
+				"description": "Max jump time as fraction of the bit time (data phase, only with R)"
 			}
 		]
 	},
