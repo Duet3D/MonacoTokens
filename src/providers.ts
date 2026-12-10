@@ -858,7 +858,10 @@ function findUnprecedentedParameterRange(line: string, codeEndColZero: number): 
 
 /** VSCode-style warning colour used for deprecation notices (matches the editorWarning.foreground token).
  * Monaco's markdown sanitizer only accepts `style` with a trailing semicolon and a restricted set of properties. */
-const deprecatedHtml = (message: string) => `<span style="color:#cca700;">⚠ <b>Deprecated:</b> ${message}</span>`;
+// Codes whose quoted P parameter is itself a line of G-code
+const gcodeStringCodes = ["M911", "M576.2"];
+
+const deprecatedHtml =(message: string) => `<span style="color:#cca700;">⚠ <b>Deprecated:</b> ${message}</span>`;
 const deprecatedInlineHtml = "<span style=\"color:#cca700;\"><i>(deprecated)</i></span>";
 
 /**
@@ -1623,9 +1626,9 @@ export function registerProvidersFor(monacoInstance: typeof monaco, languageId: 
 			// code carries an unprecedentedParameter we also extend the hover range to cover any signed int
 			// or `{...}` expression that follows, so hovering `T-1` or `T{global.tool}` highlights the whole
 			// token rather than just `T`
-			// Exception: M911's P parameter holds a string of G-code to run on power-loss (e.g.
-			// `M911 ... P"M913 X0 Y0 G91 G1 Z3"`) so codes nested inside its quoted value SHOULD resolve to
-			// their hover info. To detect this, find the column where the current string opens and look up
+			// Exception: the P parameter of M911 and M576.2 holds a string of G-code to run on power loss or
+			// loss of the SBC connection (e.g. `M911 ... P"M913 X0 Y0 G91 G1 Z3"`) so codes nested inside its
+			// quoted value SHOULD resolve to their hover info. To detect this, find the column where the current string opens and look up
 			// the code that precedes it. Other in-string matches (e.g. `"M104 done"` in M118's S parameter)
 			// stay suppressed
 			let openQuoteCol = -1;
@@ -1647,8 +1650,7 @@ export function registerProvidersFor(monacoInstance: typeof monaco, languageId: 
 				}
 			}
 			const outerCode = openQuoteCol > 0 ? findCodeAtCursor(lineContent, openQuoteCol) : null;
-			const isPowerLossString = insideString && outerCode?.code === "M911";
-			const wordCodeSuppressedByString = insideString && !isPowerLossString;
+			const wordCodeSuppressedByString = insideString && (outerCode === null || !gcodeStringCodes.includes(outerCode.code));
 			if (wordIsCode && !wordCodeSuppressedByString)
 			{
 				const canonical = enclosing!.code;

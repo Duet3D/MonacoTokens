@@ -4355,6 +4355,16 @@
 		]
 	},
 	{
+		"code": "M576.2",
+		"summary": "Set commands to run when the SBC connection is lost",
+		"parameters": [
+			{
+				"letter": "P",
+				"description": "GCode to run on loss of the SBC connection (in quotes)"
+			}
+		]
+	},
+	{
 		"code": "M577",
 		"summary": "Wait until endstop is triggered",
 		"parameters": [
