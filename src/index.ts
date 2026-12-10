@@ -10,4 +10,5 @@ export * from "./objectmodel/deprecations";
 export * from "./objectmodel/enums";
 export * from "./providers";
 export * from "./gcodes/search";
+export * from "./navigation";
 export * from "./register";

@@ -6,6 +6,7 @@ import { menuLanguage, menuLanguageConfiguration } from "./monaco-menu";
 import { registerDuetProviders, attachGcodeSignatureHelpWatcher, attachGcodeDeprecationDecorations, attachObjectModelDeprecationDecorations } from "./providers";
 import { attachLocalVariableScanner } from "./gcodes/local-variables";
 import { addGcodeSearchAction } from "./gcodes/search";
+import { registerNavigationProvidersFor } from "./navigation";
 
 /**
  * Override Monaco's built-in `vs` and `vs-dark` themes to map the tokens our tokenizer emits to VSCode's
@@ -56,7 +57,11 @@ export function registerDuetLanguages(monacoInstance: typeof monaco): monaco.IDi
 
 	applyDuetThemeOverrides(monacoInstance);
 
-	return registerDuetProviders(monacoInstance);
+	return [
+		...registerDuetProviders(monacoInstance),
+		...registerNavigationProvidersFor(monacoInstance, "gcode-fdm"),
+		...registerNavigationProvidersFor(monacoInstance, "gcode-cnc")
+	];
 }
 
 /**
