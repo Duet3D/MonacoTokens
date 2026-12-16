@@ -55,6 +55,8 @@ export interface GcodeAxisParameter {
 	 * for axis-defining codes (e.g. M584, M669) that must offer every standard axis letter regardless of configuration.
 	 */
 	dynamic?: boolean;
+	/** Axis letters that never take this parameter (e.g. Z for M557) */
+	exclude?: string[];
 }
 
 /**

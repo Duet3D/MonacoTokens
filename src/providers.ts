@@ -32,6 +32,11 @@ function expandAxisParameter(axisParameter: GcodeAxisParameter): GcodeParameter[
 			letters = configured;
 		}
 	}
+	const exclude = axisParameter.exclude;
+	if (exclude)
+	{
+		letters = letters.filter(letter => !exclude.includes(letter));
+	}
 	return letters.map(letter => ({
 		letter,
 		description: axisParameter.description.replace(/\{axis\}/g, letter),

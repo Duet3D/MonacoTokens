@@ -53,7 +53,7 @@
 		{
 			"name": "exists",
 			"syntax": "exists(name)",
-			"description": "True if the object-model variable exists and is not null"
+			"description": "True if the variable exists, the object model element exists and is not null, or the array index is valid"
 		},
 		{
 			"name": "exp",
@@ -63,12 +63,12 @@
 		{
 			"name": "fileexists",
 			"syntax": "fileexists(path)",
-			"description": "True if the given file exists on the SD card"
+			"description": "True if the given file exists in the file system"
 		},
 		{
 			"name": "fileread",
 			"syntax": "fileread(path, skip, count, sep)",
-			"description": "Read count elements from a CSV-like file, skipping the first skip elements, using sep as separator"
+			"description": "Array of up to count elements from a single-line CSV-like file, skipping the first skip elements, with the character sep as separator"
 		},
 		{
 			"name": "find",
@@ -92,13 +92,13 @@
 		},
 		{
 			"name": "max",
-			"syntax": "max(a, b, ...)",
-			"description": "Largest of the given values (NaN if any argument is NaN)"
+			"syntax": "max(a, ...)",
+			"description": "Largest of the given values or of the elements of a single array (NaN if any float argument is NaN)"
 		},
 		{
 			"name": "min",
-			"syntax": "min(a, b, ...)",
-			"description": "Smallest of the given values (NaN if any argument is NaN)"
+			"syntax": "min(a, ...)",
+			"description": "Smallest of the given values or of the elements of a single array (NaN if any float argument is NaN)"
 		},
 		{
 			"name": "mod",

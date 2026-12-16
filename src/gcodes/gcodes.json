@@ -340,7 +340,25 @@
 			},
 			{
 				"letter": "S",
-				"description": "Probe mode, or calibration factor count with P"
+				"description": "Probe mode, or calibration factor count with P",
+				"values": [
+					{
+						"value": "0",
+						"description": "Set Z to trigger height (with P: as many factors as points)"
+					},
+					{
+						"value": "-1",
+						"description": "Report height only"
+					},
+					{
+						"value": "-2",
+						"description": "Adjust tool Z offset"
+					},
+					{
+						"value": "-3",
+						"description": "Adjust probe trigger height"
+					}
+				]
 			},
 			{
 				"letter": "K",
@@ -395,6 +413,10 @@
 			{
 				"letter": "C",
 				"description": "Probe C offset (mm)"
+			},
+			{
+				"letter": "D",
+				"description": "Probe D offset (mm)"
 			},
 			{
 				"letter": "S",
@@ -741,11 +763,11 @@
 			},
 			{
 				"letter": "R",
-				"description": "Number of files to skip, default 0, S2 and S3 only"
+				"description": "Files to skip (S2/S3)"
 			},
 			{
 				"letter": "C",
-				"description": "Maximum number of items to return, S2 and S3 only"
+				"description": "Maximum items to return (S2/S3)"
 			}
 		]
 	},
@@ -854,11 +876,20 @@
 			{
 				"letter": "P",
 				"description": "Proportion of first move to skip (0 to <1)"
+			},
+			{
+				"letter": "X",
+				"description": "Start X of the G2/G3 move"
+			},
+			{
+				"letter": "Y",
+				"description": "Start Y of the G2/G3 move"
+			},
+			{
+				"letter": "Z",
+				"description": "Start Z of the G2/G3 move"
 			}
-		],
-		"axisParameter": {
-			"description": "Arc centre {axis} (for G2/G3 at the specified position)"
-		}
+		]
 	},
 	{
 		"code": "M27",
@@ -1045,7 +1076,7 @@
 			},
 			{
 				"letter": "S",
-				"description": "Power-off mode (ignored if D is present)",
+				"description": "Power-off mode",
 				"values": [
 					{
 						"value": "0",
@@ -1122,11 +1153,11 @@
 				"values": [
 					{
 						"value": "0",
-						"description": "Remainder of current macro cannot be paused (default)"
+						"description": "Not pausable (default)"
 					},
 					{
 						"value": "1",
-						"description": "Remainder of current macro can be paused and restarted from the beginning after resuming"
+						"description": "Pausable, macro restarts on resume"
 					}
 				]
 			}
@@ -1220,6 +1251,24 @@
 			{
 				"letter": "C",
 				"description": "Custom name for the fan"
+			}
+		]
+	},
+	{
+		"code": "M106.1",
+		"summary": "Monitor fan tacho",
+		"parameters": [
+			{
+				"letter": "P",
+				"description": "Fan number, as created by M950"
+			},
+			{
+				"letter": "R",
+				"description": "Minimum RPM, or min:max (R0:0 disables)"
+			},
+			{
+				"letter": "B",
+				"description": "Spin-up time before checking (s)"
 			}
 		]
 	},
@@ -1318,10 +1367,6 @@
 			{
 				"letter": "B",
 				"description": "Board number (Duet 3 only)"
-			},
-			{
-				"letter": "P",
-				"description": "Electronics type query"
 			}
 		]
 	},
@@ -1426,15 +1471,49 @@
 			},
 			{
 				"letter": "Q",
-				"description": "MQTT QoS level (0..2, MQTT only)"
+				"description": "MQTT QoS level",
+				"values": [
+					{
+						"value": "0",
+						"description": "At most once (default)"
+					},
+					{
+						"value": "1",
+						"description": "At least once"
+					},
+					{
+						"value": "2",
+						"description": "Exactly once"
+					}
+				]
 			},
 			{
 				"letter": "R",
-				"description": "MQTT retain flag (0 or 1, MQTT only)"
+				"description": "MQTT retain flag",
+				"values": [
+					{
+						"value": "0",
+						"description": "Do not retain (default)"
+					},
+					{
+						"value": "1",
+						"description": "Retain"
+					}
+				]
 			},
 			{
 				"letter": "D",
-				"description": "MQTT duplicate flag (0 or 1, MQTT only)"
+				"description": "MQTT duplicate flag",
+				"values": [
+					{
+						"value": "0",
+						"description": "Not a duplicate (default)"
+					},
+					{
+						"value": "1",
+						"description": "Duplicate"
+					}
+				]
 			}
 		]
 	},
@@ -1456,10 +1535,68 @@
 	{
 		"code": "M122",
 		"summary": "Diagnose",
+		"unprecedentedParameter": {
+			"label": "\"DSF\"",
+			"description": "DSF diagnostics (SBC mode)"
+		},
 		"parameters": [
 			{
 				"letter": "P",
-				"description": "Report specific information (See Notes)"
+				"description": "Diagnostic subfunction",
+				"values": [
+					{
+						"value": "100",
+						"description": "Summary of recent moves"
+					},
+					{
+						"value": "101",
+						"description": "DueX expansion board status (Duet 2)"
+					},
+					{
+						"value": "102",
+						"description": "Time square root and trigonometry"
+					},
+					{
+						"value": "104",
+						"description": "Time SD card write"
+					},
+					{
+						"value": "105",
+						"description": "Sizes of firmware objects"
+					},
+					{
+						"value": "106",
+						"description": "Addresses of firmware objects"
+					},
+					{
+						"value": "107",
+						"description": "Time CRC-32"
+					},
+					{
+						"value": "108",
+						"description": "Time step clock read"
+					},
+					{
+						"value": "109",
+						"description": "Simulate under-voltage event"
+					},
+					{
+						"value": "110",
+						"description": "Time cubic solver (MB6HC)"
+					},
+					{
+						"value": "111",
+						"description": "Time quartic solver (MB6HC)"
+					},
+					{
+						"value": "500",
+						"description": "Processor write buffer (S0/S1)"
+					},
+					{
+						"value": "900",
+						"description": "Exhaust output buffers"
+					}
+				]
 			},
 			{
 				"letter": "B",
@@ -1859,7 +1996,7 @@
 		"parameters": [
 			{
 				"letter": "S",
-				"description": "Speed factor override percentage (0..100 or higher)"
+				"description": "Speed factor override (%)"
 			}
 		]
 	},
@@ -1873,7 +2010,7 @@
 			},
 			{
 				"letter": "D",
-				"description": "Extruder drive number (default 0)"
+				"description": "Extruder drive number (default all of current tool)"
 			}
 		]
 	},
@@ -2121,7 +2258,7 @@
 			},
 			{
 				"letter": "S",
-				"description": "Angle (see notes) or microseconds"
+				"description": "Angle (<544) or pulse width (us)"
 			}
 		]
 	},
@@ -2204,11 +2341,11 @@
 			},
 			{
 				"letter": "T",
-				"description": "Timeout in seconds (0 or negative = no timeout)"
+				"description": "Timeout (s, 0 = none)"
 			},
 			{
 				"letter": "J",
-				"description": "Cancel button behaviour (modes S>=4)",
+				"description": "Cancel button behaviour (modes S>=3)",
 				"values": [
 					{
 						"value": "0",
@@ -2339,7 +2476,7 @@
 			},
 			{
 				"letter": "P",
-				"description": "PWM to use, 0..1 (default 1 = full power)"
+				"description": "PWM to use, 0..1 (default M307 S maximum)"
 			},
 			{
 				"letter": "S",
@@ -2359,7 +2496,7 @@
 			},
 			{
 				"letter": "F",
-				"description": "Fan PWM to use during tuning (default 0.7)"
+				"description": "Fan PWM to use during tuning (default 0.8)"
 			},
 			{
 				"letter": "Q",
@@ -2374,56 +2511,6 @@
 						"description": "Quiet mode, suppress those messages"
 					}
 				]
-			}
-		]
-	},
-	{
-		"code": "M305",
-		"summary": "Set temperature sensor parameters",
-		"parameters": [
-			{
-				"letter": "P",
-				"description": "Heater number, or virtual heater (100+)"
-			},
-			{
-				"letter": "S",
-				"description": "Heater name (optional)"
-			},
-			{
-				"letter": "X",
-				"description": "ADC or adapter channel (default P value)"
-			},
-			{
-				"letter": "T",
-				"description": "Thermistor resistance at 25C (ohms), or thermocouple type"
-			},
-			{
-				"letter": "B",
-				"description": "Thermistor beta value"
-			},
-			{
-				"letter": "C",
-				"description": "Steinhart-Hart C coefficient (default 0)"
-			},
-			{
-				"letter": "R",
-				"description": "Series resistor value (ohms, thermistor or PT1000)"
-			},
-			{
-				"letter": "L",
-				"description": "ADC low offset, or temperature at 4mA"
-			},
-			{
-				"letter": "H",
-				"description": "ADC high offset, or temperature at 20mA"
-			},
-			{
-				"letter": "F",
-				"description": "Mains frequency (50 or 60 Hz)"
-			},
-			{
-				"letter": "W",
-				"description": "Number of wires for PT100 sensor (2..4)"
 			}
 		]
 	},
@@ -2701,7 +2788,7 @@
 		"parameters": [
 			{
 				"letter": "E",
-				"description": "Extruder microstepping (e.g. E16:16)",
+				"description": "Extruder microstepping (colon-separated per extruder)",
 				"values": [
 					{
 						"value": "1",
@@ -2838,11 +2925,11 @@
 				"values": [
 					{
 						"value": "0",
-						"description": "Release all axes and extruders owned by the current motion system, except those needed by the current tool"
+						"description": "Release owned axes and extruders not used by the current tool"
 					},
 					{
 						"value": "1",
-						"description": "Do not release any axes or extruders"
+						"description": "Keep them inside homing, tool change, pause or resume macros"
 					}
 				]
 			}
@@ -2894,7 +2981,7 @@
 			},
 			{
 				"letter": "F",
-				"description": "Flags string (f/v/n/o/d/a/p), default empty"
+				"description": "Flags string (f/v/n/o/d/a/i/s/p), default empty"
 			},
 			{
 				"letter": "R",
@@ -3038,7 +3125,7 @@
 			},
 			{
 				"letter": "S",
-				"description": "Object index being printed (0-based)"
+				"description": "Object index being printed (0-based, -1 = non-object)"
 			},
 			{
 				"letter": "A",
@@ -3064,7 +3151,21 @@
 		"parameters": [
 			{
 				"letter": "P",
-				"description": "Extra parameters to store (P31, P10, P68; combinable)"
+				"description": "Extra parameters to store (colon-separated to combine)",
+				"values": [
+					{
+						"value": "10",
+						"description": "Tool offsets"
+					},
+					{
+						"value": "31",
+						"description": "G31 probe parameters"
+					},
+					{
+						"value": "68",
+						"description": "G68 rotation"
+					}
+				]
 			}
 		]
 	},
@@ -3244,6 +3345,18 @@
 						"description": "Marlin"
 					},
 					{
+						"value": "3",
+						"description": "Teacup"
+					},
+					{
+						"value": "4",
+						"description": "Sprinter"
+					},
+					{
+						"value": "5",
+						"description": "Repetier"
+					},
+					{
 						"value": "6",
 						"description": "nanoDLP"
 					}
@@ -3305,7 +3418,10 @@
 			}
 		],
 		"axisParameter": {
-			"description": "Min:max {axis} coordinates to probe (mm)"
+			"description": "Min:max {axis} coordinates to probe (mm)",
+			"exclude": [
+				"Z"
+			]
 		}
 	},
 	{
@@ -3500,7 +3616,7 @@
 			},
 			{
 				"letter": "S",
-				"description": "File size for binary transfer (else ends with M29)"
+				"description": "File size in bytes (else terminated by EoF marker)"
 			},
 			{
 				"letter": "C",
@@ -3518,7 +3634,7 @@
 			},
 			{
 				"letter": "S",
-				"description": "File size for binary transfer (else ends at EoF)"
+				"description": "File size in bytes (else terminated by EoF marker)"
 			},
 			{
 				"letter": "C",
@@ -3852,7 +3968,7 @@
 			},
 			{
 				"letter": "C",
-				"description": "Encoder pulses per revolution / counts per step"
+				"description": "Encoder pulses per revolution (T1/T2)"
 			},
 			{
 				"letter": "E",
@@ -3884,11 +4000,7 @@
 			},
 			{
 				"letter": "B",
-				"description": "Position error deadband at standstill (full steps); B0 disables it, negative restores the automatic value"
-			},
-			{
-				"letter": "H",
-				"description": "Minimum holding current (% of motor current)"
+				"description": "Standstill position error deadband (full steps; 0 = off, <0 = auto)"
 			},
 			{
 				"letter": "Q",
@@ -3896,7 +4008,17 @@
 			},
 			{
 				"letter": "Y",
-				"description": "Type of magnetic encoder"
+				"description": "Magnetic encoder type (T1/T3)",
+				"values": [
+					{
+						"value": "as5047d",
+						"description": "AS5047D (default)"
+					},
+					{
+						"value": "mt6835",
+						"description": "MT6835 (EXP1HCL only)"
+					}
+				]
 			}
 		]
 	},
@@ -4131,10 +4253,6 @@
 			{
 				"letter": "R",
 				"description": "Max consecutive reading failures before a fault"
-			},
-			{
-				"letter": "S",
-				"description": "Print cancellation timeout after heater fault"
 			}
 		]
 	},
@@ -4144,11 +4262,11 @@
 		"parameters": [
 			{
 				"letter": "S",
-				"description": "Output PWM value (0..1; <=0 = off)"
+				"description": "Output PWM value (0..1; <=0 = off), or extrude:retract"
 			},
 			{
 				"letter": "P",
-				"description": "GpOut port number; pin name; logical pin number"
+				"description": "GpOut port number, or extrude:retract ports (-1 = none)"
 			}
 		]
 	},
@@ -4162,11 +4280,11 @@
 			},
 			{
 				"letter": "S",
-				"description": "Pressure advance amount in seconds"
+				"description": "Pressure advance (s), or first:second"
 			},
 			{
 				"letter": "L",
-				"description": "Pressure advance to switch from first to second S"
+				"description": "Pressure advance distance for switching to the second S (mm)"
 			}
 		]
 	},
@@ -4259,29 +4377,7 @@
 			},
 			{
 				"letter": "B",
-				"description": "Baud rate (default 57600)",
-				"values": [
-					{
-						"value": "57600",
-						"description": "57600 baud (PanelDue default)"
-					},
-					{
-						"value": "115200",
-						"description": "115200 baud"
-					},
-					{
-						"value": "230400",
-						"description": "230400 baud"
-					},
-					{
-						"value": "460800",
-						"description": "460800 baud"
-					},
-					{
-						"value": "576000",
-						"description": "576000 baud"
-					}
-				]
+				"description": "Baud rate (default 57600)"
 			},
 			{
 				"letter": "C",
@@ -5108,10 +5204,6 @@
 			{
 				"letter": "L",
 				"description": "Upper limit of nonlinear compensation"
-			},
-			{
-				"letter": "T",
-				"description": "Reserved for future use"
 			}
 		]
 	},
@@ -5163,11 +5255,7 @@
 			},
 			{
 				"letter": "S",
-				"description": "Damping factor (default 0.1)"
-			},
-			{
-				"letter": "L",
-				"description": "Ignored in"
+				"description": "Damping factor (default 0.05)"
 			},
 			{
 				"letter": "H",
@@ -5186,10 +5274,6 @@
 			{
 				"letter": "P",
 				"description": "Maximum number of moves in the movement queue"
-			},
-			{
-				"letter": "S",
-				"description": "Number of pre-allocated per-motor movement objects"
 			},
 			{
 				"letter": "R",
@@ -5214,16 +5298,10 @@
 	{
 		"code": "M597",
 		"summary": "Collision avoidance",
-		"parameters": [
-			{
-				"letter": "X",
-				"description": "First axis identifier and value"
-			},
-			{
-				"letter": "U",
-				"description": "Second axis identifier and value"
-			}
-		]
+		"parameters": [],
+		"axisParameter": {
+			"description": "{axis} axis collision reference position (mm)"
+		}
 	},
 	{
 		"code": "M598",
@@ -5398,42 +5476,6 @@
 		]
 	},
 	{
-		"code": "M667",
-		"summary": "Select CoreXY or related mode",
-		"parameters": [
-			{
-				"letter": "S",
-				"description": "Kinematics mode",
-				"values": [
-					{
-						"value": "0",
-						"description": "Cartesian"
-					},
-					{
-						"value": "1",
-						"description": "CoreXY"
-					},
-					{
-						"value": "2",
-						"description": "CoreXZ"
-					}
-				]
-			},
-			{
-				"letter": "X",
-				"description": "X axis scale factor"
-			},
-			{
-				"letter": "Y",
-				"description": "Y axis scale factor"
-			},
-			{
-				"letter": "Z",
-				"description": "Z axis scale factor"
-			}
-		]
-	},
-	{
 		"code": "M669",
 		"summary": "Set kinematics type and kinematics parameters",
 		"parameters": [
@@ -5529,19 +5571,19 @@
 			},
 			{
 				"letter": "X",
-				"description": "X motor coefficients, or X offset (delta/SCARA/polar)"
+				"description": "X matrix row; extra tower X (delta); actuator X (five-bar); X arm angle correction (rotary delta); bed X offset (SCARA)"
 			},
 			{
 				"letter": "Y",
-				"description": "Y motor coefficients, or Y offset (delta/SCARA/polar)"
+				"description": "Y matrix row; extra tower Y (delta); actuator Y (five-bar); Y arm angle correction (rotary delta); bed Y offset (SCARA)"
 			},
 			{
 				"letter": "Z",
-				"description": "Motor movement coefficients to move Z axis (linear)"
+				"description": "Z matrix row; printable rectangle (five-bar); Z arm angle correction (rotary delta)"
 			},
 			{
 				"letter": "U",
-				"description": "Motor movement coefficients to move U axis (linear)"
+				"description": "U matrix row; arm lengths (rotary delta)"
 			},
 			{
 				"letter": "V",
@@ -5557,31 +5599,31 @@
 			},
 			{
 				"letter": "L",
-				"description": "Working mode 1, 2 or 4 (five-bar SCARA, default 1)"
+				"description": "Working mode 1, 2 or 4 (five-bar); rod pair lengths (rotary delta)"
 			},
 			{
 				"letter": "P",
-				"description": "Proximal arm length (mm) (SCARA)"
+				"description": "Proximal arm length(s) (SCARA/five-bar)"
 			},
 			{
 				"letter": "D",
-				"description": "Distal arm length (mm) (SCARA)"
+				"description": "Distal arm length(s) (SCARA/five-bar)"
 			},
 			{
 				"letter": "A",
-				"description": "Proximal arm angles (SCARA), or turntable accel (polar)"
+				"description": "Proximal arm angle limits (SCARA); arm angle limits (five-bar/rotary delta); turntable accel (polar)"
 			},
 			{
 				"letter": "B",
-				"description": "Proximal-to-distal arm angles (SCARA)"
+				"description": "Proximal-to-distal angle limits (SCARA); homing angles (five-bar); printable radius (rotary delta)"
 			},
 			{
 				"letter": "C",
-				"description": "Crosstalk factors (SCARA)"
+				"description": "Crosstalk factors (SCARA); actuator angle limits (five-bar)"
 			},
 			{
 				"letter": "R",
-				"description": "Min print radius (SCARA), or min:max reachable radius (polar)"
+				"description": "Min print radius (SCARA); min:max radius (polar); delta radius (rotary delta)"
 			},
 			{
 				"letter": "F",
@@ -5589,7 +5631,7 @@
 			},
 			{
 				"letter": "H",
-				"description": "Nozzle radius from turntable centre at homing (polar)"
+				"description": "Nozzle radius at homing (polar); bearing heights (rotary delta)"
 			}
 		]
 	},
@@ -5600,10 +5642,6 @@
 			{
 				"letter": "P",
 				"description": "List of up to 16 port numbers to control"
-			},
-			{
-				"letter": "C",
-				"description": "Up to 16 pin names to control"
 			},
 			{
 				"letter": "T",
@@ -5687,7 +5725,7 @@
 			},
 			{
 				"letter": "P",
-				"description": "Use probe with the given number instead of endstop"
+				"description": "Probe number"
 			},
 			{
 				"letter": "K",
@@ -5947,16 +5985,16 @@
 				"description": "Directly-connected display type",
 				"values": [
 					{
+						"value": "0",
+						"description": "No display"
+					},
+					{
 						"value": "1",
 						"description": "128x64 pixel mono graphics display using ST7920 driver"
 					},
 					{
 						"value": "2",
 						"description": "128x64 display using ST7567 driver"
-					},
-					{
-						"value": "3",
-						"description": "480x320 TFT display with resistive touch panel using ILI9488 driver"
 					}
 				]
 			},
@@ -6122,7 +6160,7 @@
 		"parameters": [
 			{
 				"letter": "B",
-				"description": "Existing CAN address (1-125), or 0 for bit rate"
+				"description": "CAN address of the expansion board (1-125)"
 			},
 			{
 				"letter": "A",
@@ -6148,7 +6186,17 @@
 		"parameters": [
 			{
 				"letter": "I",
-				"description": "CAN bus to configure (default CAN1, 0 = CAN0 on MB6HC/MB6XD)"
+				"description": "CAN bus to configure",
+				"values": [
+					{
+						"value": "0",
+						"description": "CAN0 (MB6HC/MB6XD)"
+					},
+					{
+						"value": "1",
+						"description": "CAN1, main bus (default)"
+					}
+				]
 			},
 			{
 				"letter": "C",
@@ -6170,7 +6218,21 @@
 			},
 			{
 				"letter": "S",
-				"description": "Arbitration bit rate (Kbit/s; 1000/500/250)"
+				"description": "Arbitration bit rate (Kbit/s)",
+				"values": [
+					{
+						"value": "1000",
+						"description": "1 Mbit/s, bus up to 40 m (default)"
+					},
+					{
+						"value": "500",
+						"description": "500 Kbit/s, bus up to 80 m"
+					},
+					{
+						"value": "250",
+						"description": "250 Kbit/s, bus up to 160 m (classic CAN0 default)"
+					}
+				]
 			},
 			{
 				"letter": "R",
@@ -6323,6 +6385,46 @@
 					{
 						"value": "driver-warning",
 						"description": "Driver warning"
+					},
+					{
+						"value": "driver-stall",
+						"description": "Driver stall"
+					},
+					{
+						"value": "expansion-timeout",
+						"description": "Expansion board timeout"
+					},
+					{
+						"value": "expansion-reconnect",
+						"description": "Expansion board reconnected"
+					},
+					{
+						"value": "board-temperature-warning",
+						"description": "Board temperature warning"
+					},
+					{
+						"value": "board-over-temperature",
+						"description": "Board over temperature"
+					},
+					{
+						"value": "mcu-temperature-warning",
+						"description": "MCU temperature warning"
+					},
+					{
+						"value": "overvoltage",
+						"description": "Supply overvoltage"
+					},
+					{
+						"value": "undervoltage",
+						"description": "Supply undervoltage"
+					},
+					{
+						"value": "tacho-error",
+						"description": "Fan tacho error"
+					},
+					{
+						"value": "main-board-power-fail",
+						"description": "Main board power failure"
 					}
 				]
 			},
@@ -6503,11 +6605,25 @@
 		"parameters": [
 			{
 				"letter": "B",
-				"description": "CAN address of the board to restart (default 0)"
+				"description": "CAN address of the board to restart (default 0, -1 = SBC)"
 			},
 			{
 				"letter": "P",
-				"description": "Reset flags"
+				"description": "Reset mode",
+				"values": [
+					{
+						"value": "ERASE",
+						"description": "Enter firmware upload mode"
+					},
+					{
+						"value": "OFF",
+						"description": "Shut down the SBC"
+					}
+				]
+			},
+			{
+				"letter": "A",
+				"description": "Serial channel of the PanelDue to reset"
 			}
 		]
 	},
